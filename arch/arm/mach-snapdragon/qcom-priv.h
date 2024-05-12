@@ -9,4 +9,6 @@ void qcom_configure_capsule_updates(void);
 void qcom_configure_capsule_updates(void) {}
 #endif /* EFI_HAVE_CAPSULE_SUPPORT */
 
+void gunyah_init(void);
+
 #endif /* __QCOM_PRIV_H__ */
