@@ -11,4 +11,6 @@ void qcom_configure_capsule_updates(void) {}
 
 void gunyah_init(void);
 
+int qcom_parse_memory(const void *fdt);
+
 #endif /* __QCOM_PRIV_H__ */
