@@ -180,29 +180,31 @@ int qcom_parse_memory(const void *fdt)
 	const fdt64_t *memory;
 	int memsize;
 	phys_addr_t ram_end = 0;
-	int banks;
+	int banks = 0;
 
 	/* If we don't get an FDT then try to parse from SMEM */
-	if (!fdt) {
+	if (!fdt)
 		banks = qcom_parse_memory_smem(&ram_end);
-		if (banks < 0)
-			return banks;
+
+	if (banks < 0)
+		return banks;
+
+	if (!banks) {
+		offset = fdt_path_offset(fdt, "/memory");
+		if (offset < 0)
+			return -ENODATA;
+
+		memory = fdt_getprop(fdt, offset, "reg", &memsize);
+		if (!memory)
+			return -ENODATA;
+
+		banks = min(memsize / (2 * sizeof(u64)), (ulong)CONFIG_NR_DRAM_BANKS);
+
+		if (memsize / sizeof(u64) > CONFIG_NR_DRAM_BANKS * 2)
+			log_err("Provided more than the max of %d memory banks\n", CONFIG_NR_DRAM_BANKS);
+
+		qcom_parse_memory_dt(memory, banks, &ram_end);
 	}
-
-	offset = fdt_path_offset(fdt, "/memory");
-	if (offset < 0)
-		return -ENODATA;
-
-	memory = fdt_getprop(fdt, offset, "reg", &memsize);
-	if (!memory)
-		return -ENODATA;
-
-	banks = min(memsize / (2 * sizeof(u64)), (ulong)CONFIG_NR_DRAM_BANKS);
-
-	if (memsize / sizeof(u64) > CONFIG_NR_DRAM_BANKS * 2)
-		log_err("Provided more than the max of %d memory banks\n", CONFIG_NR_DRAM_BANKS);
-
-	qcom_parse_memory_dt(memory, banks, &ram_end);
 
 	if (!banks || !prevbl_ddr_banks[0].size)
 		return -ENODATA;
