@@ -5,6 +5,7 @@
 
 #define LOG_CATEGORY LOGC_BOARD
 #define pr_fmt(fmt) "QCOM-DRAM: " fmt
+#define LOG_DEBUG
 
 #include <asm-generic/unaligned.h>
 #include <dm.h>
@@ -90,6 +91,7 @@ static void qcom_configure_bi_dram(void)
 
 int dram_init_banksize(void)
 {
+	debug("%s\n", __func__);
 	qcom_configure_bi_dram();
 
 	return 0;
