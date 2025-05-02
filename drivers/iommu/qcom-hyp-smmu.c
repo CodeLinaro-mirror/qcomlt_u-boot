@@ -401,5 +401,5 @@ U_BOOT_DRIVER(qcom_smmu500) = {
 	.ops = &qcom_smmu_ops,
 	.probe = qcom_smmu_probe,
 	.remove = qcom_smmu_remove,
-	.flags = DM_FLAG_OS_PREPARE,
+	.flags = DM_FLAG_OS_PREPARE | DM_FLAG_PRE_RELOC,
 };
