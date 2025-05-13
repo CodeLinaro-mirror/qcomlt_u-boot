@@ -80,7 +80,7 @@ u64 get_tcr(u64 *pips, u64 *pva_bits)
 	} else  if (max_addr > (1ULL << 40)) {
 		ips = 3;
 		va_bits = 42;
-	} else  if (true || max_addr > (1ULL << 36)) {
+	} else  if (max_addr > (1ULL << 36)) {
 		ips = 2;
 		va_bits = 40;
 	} else  if (max_addr > (1ULL << 32)) {
@@ -754,20 +754,16 @@ static void setup_all_pgtables(void)
 __weak void mmu_setup(void)
 {
 	int el;
-	u64 pva_bits, tcr;
 
 	/* Set up page tables only once */
 	if (!gd->arch.tlb_fillptr)
 		setup_all_pgtables();
 
 	el = current_el();
-	tcr = get_tcr(NULL, &pva_bits);
-	printf("set TTBR/TCR/MAIR. TCR: %#llx. VA bits %lld\n", tcr, pva_bits);
-	set_ttbr_tcr_mair(el, gd->arch.tlb_addr, tcr,
+	set_ttbr_tcr_mair(el, gd->arch.tlb_addr, get_tcr(NULL, NULL),
 			  MEMORY_ATTRIBUTES);
 
 	/* enable the mmu */
-	printf("Enabling MMU!\n");
 	set_sctlr(get_sctlr() | CR_M);
 }
 
@@ -777,9 +773,7 @@ __weak void mmu_setup(void)
 void invalidate_dcache_all(void)
 {
 #ifndef CONFIG_CMO_BY_VA_ONLY
-	// printf("__asm_invalidate_dcache_all\n");
-	// __asm_invalidate_dcache_all();
-	printf("__asm_invalidate_l3_dcache\n");
+	__asm_invalidate_dcache_all();
 	__asm_invalidate_l3_dcache();
 #else
 	apply_cmo_to_mappings(invalidate_dcache_range);
@@ -845,11 +839,8 @@ void dcache_enable(void)
 {
 	/* The data cache is not active unless the mmu is enabled */
 	if (!(get_sctlr() & CR_M)) {
-		printf("MMU disabled!\n");
 		invalidate_dcache_all();
-		printf("Invalidate all TLBs\n");
 		__asm_invalidate_tlb_all();
-		printf("mmu_setup()\n");
 		mmu_setup();
 	}
 
@@ -857,7 +848,6 @@ void dcache_enable(void)
 	if (!gd->arch.tlb_fillptr)
 		setup_all_pgtables();
 
-	printf("Enabling dcache frfr!\n");
 	set_sctlr(get_sctlr() | CR_C);
 }
 

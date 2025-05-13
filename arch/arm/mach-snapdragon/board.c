@@ -8,7 +8,6 @@
 
 #define LOG_CATEGORY LOGC_BOARD
 #define pr_fmt(fmt) "QCOM: " fmt
-#define LOG_DEBUG
 
 #include <asm/armv8/mmu.h>
 #include <asm/gpio.h>
@@ -97,7 +96,6 @@ int board_fdt_blob_setup(void **fdtp)
 	struct fdt_header *external_fdt, *internal_fdt;
 	bool internal_valid, external_valid;
 	int ret = -ENODATA;
-	int el;
 
 	internal_fdt = (struct fdt_header *)*fdtp;
 	external_fdt = (struct fdt_header *)get_prev_bl_fdt_addr();
@@ -152,9 +150,6 @@ int board_fdt_blob_setup(void **fdtp)
 	}
 
 	qcom_psci_fixup(*fdtp);
-
-	el = current_el();
-	printf("### Running in EL%d\n", el);
 
 	return ret;
 }
@@ -672,9 +667,6 @@ void enable_caches(void)
 	gd->arch.tlb_addr = tlb_addr;
 	gd->arch.tlb_size = tlb_size;
 
-	debug("Primary pagetable   : %#lx + %#lx\n", gd->arch.tlb_addr, gd->arch.tlb_size);
-	debug("Emergency pagetable : %#lx\n", gd->arch.tlb_emerg);
-
 	/* We do the carveouts only for QCS404, for now. */
 	if (fdt_node_check_compatible(gd->fdt_blob, 0, "qcom,qcs404") == 0) {
 		carveout_start = get_timer(0);
@@ -682,11 +674,8 @@ void enable_caches(void)
 		carve_out_reserved_memory();
 		debug("carveout time: %lums\n", get_timer(carveout_start));
 	}
-	debug("dcache enable!\n");
 	dcache_enable();
 
 	/* Some boards don't include the splash region in the memory map... */
 	map_framebuffer();
-
-	debug("%s done!\n", __func__);
 }
