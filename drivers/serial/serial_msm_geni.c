@@ -242,26 +242,6 @@ static inline void geni_serial_baud(phys_addr_t base_address, u32 clk_div,
 	writel(s_clk_cfg, base_address + GENI_SER_S_CLK_CFG);
 }
 
-static int msm_serial_setbrg(struct udevice *dev, int baud)
-{
-	struct msm_serial_data *priv = dev_get_priv(dev);
-	u64 clk_rate;
-	u32 clk_div;
-	int ret;
-
-	priv->baud = baud;
-
-	clk_rate = get_clk_div_rate(baud, priv->oversampling, &clk_div);
-	ret = geni_serial_set_clock_rate(dev, clk_rate);
-	if (ret < 0) {
-		pr_err("%s: Couldn't set clock rate: %d\n", __func__, ret);
-		return ret;
-	}
-	geni_serial_baud(priv->base, clk_div, baud);
-
-	return 0;
-}
-
 /**
  * qcom_geni_serial_poll_bit() - Poll reg bit until desired value or timeout.
  * @base:	Pointer to the concerned serial engine.
@@ -464,7 +444,9 @@ static int msm_serial_getc(struct udevice *dev)
 	if (!readl(priv->base + SE_GENI_RX_FIFO_STATUS))
 		return 0;
 
-	rx_fifo = readl(priv->base + SE_GENI_RX_FIFOn);
+	rx_fifo = readl(priv->base + SE_GENI_RX_FIFOn) & 0xff;
+
+	// printf("%#02x", rx_fifo);
 	return rx_fifo & 0xff;
 }
 
@@ -478,6 +460,35 @@ static int msm_serial_pending(struct udevice *dev, bool input)
 	else
 		return readl(priv->base + SE_GENI_TX_FIFO_STATUS) &
 			   TX_FIFO_WC_MSK;
+
+	return 0;
+}
+
+static int msm_serial_setbrg(struct udevice *dev, int baud)
+{
+	struct msm_serial_data *priv = dev_get_priv(dev);
+	u64 clk_rate;
+	u32 clk_div;
+	int ret;
+
+	return 0;
+
+	priv->baud = baud;
+
+	clk_rate = get_clk_div_rate(baud, priv->oversampling, &clk_div);
+	ret = geni_serial_set_clock_rate(dev, clk_rate);
+	if (ret < 0) {
+		pr_err("%s: Couldn't set clock rate: %d\n", __func__, ret);
+		return ret;
+	}
+	geni_serial_baud(priv->base, clk_div, baud);
+
+	int count = 0;
+	// while (msm_serial_pending(dev, true)) {
+		msm_serial_getc(dev);
+		count++;
+	// }
+	printf("Drained %d chars from FIFO\n", count);
 
 	return 0;
 }
