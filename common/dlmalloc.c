@@ -2489,6 +2489,9 @@ int initf_malloc(void)
 	gd->malloc_ptr = 0;
 #endif
 
+  /* Next malloc init will be for full malloc (post-relocation) */
+  gd->flags |= GD_FLG_FULL_MALLOC_INIT;
+
 	return 0;
 }
 

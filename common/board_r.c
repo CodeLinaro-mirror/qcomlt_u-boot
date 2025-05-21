@@ -620,7 +620,7 @@ static void initcall_run_r(void)
 	INITCALL(event_init);
 	/* TODO: could x86/PPC have this also perhaps? */
 #if CONFIG_IS_ENABLED(ARM) || CONFIG_IS_ENABLED(RISCV)
-	INITCALL(initr_caches);
+	// INITCALL(initr_caches);
 	/* Note: For Freescale LS2 SoCs, new MMU table is created in DDR.
 	 *	 A temporary mapping of IFC high region is since removed,
 	 *	 so environmental variables in NOR flash is not available
@@ -642,9 +642,9 @@ static void initcall_run_r(void)
 #if CONFIG_IS_ENABLED(SYS_HAS_NONCACHED_MEMORY)
 	INITCALL(noncached_init);
 #endif
-	INITCALL(initr_of_live);
+	// INITCALL(initr_of_live);
 #if CONFIG_IS_ENABLED(DM)
-	INITCALL(initr_dm);
+	// INITCALL(initr_dm);
 #endif
 #if CONFIG_IS_ENABLED(ADDR_MAP)
 	INITCALL(init_addr_map);

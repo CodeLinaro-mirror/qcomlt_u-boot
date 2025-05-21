@@ -36,16 +36,16 @@ DECLARE_GLOBAL_DATA_PTR;
 static LIST_HEAD(aliases_lookup);
 
 /* "/aliaes" node */
-static struct device_node *of_aliases;
+static struct device_node * __section(".data") of_aliases;
 
 /* "/chosen" node */
-static struct device_node *of_chosen;
+static struct device_node * __section(".data") of_chosen;
 
 /* node pointed to by the stdout-path alias */
-static struct device_node *of_stdout;
+static struct device_node * __section(".data") of_stdout;
 
 /* pointer to options given after the alias (separated by :) or NULL if none */
-static const char *of_stdout_options;
+static const char *__section(".data") of_stdout_options;
 
 /**
  * struct alias_prop - Alias property in 'aliases' node

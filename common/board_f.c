@@ -9,6 +9,9 @@
  * Marius Groeger <mgroeger@sysgo.de>
  */
 
+#define LOG_DEBUG
+
+#include "of_live.h"
 #include <config.h>
 #include <bloblist.h>
 #include <bootstage.h>
@@ -477,13 +480,6 @@ static int reserve_trace(void)
 
 static int reserve_uboot(void)
 {
-	/*
-	 * This should be the first place GD_FLG_SKIP_RELOC is read from.
-	 * Set GD_FLG_SKIP_RELOC flag if CONFIG_SKIP_RELOCATE is enabled.
-	 */
-	if (CONFIG_IS_ENABLED(SKIP_RELOCATE))
-		gd->flags |= GD_FLG_SKIP_RELOC;
-
 	if (!(gd->flags & GD_FLG_SKIP_RELOC)) {
 		/*
 		 * reserve memory for U-Boot code, data & bss
@@ -827,15 +823,33 @@ static int initf_bootstage(void)
 	return 0;
 }
 
+static int initr_of_live(void)
+{
+	if (CONFIG_IS_ENABLED(OF_LIVE)) {
+		int ret;
+
+		bootstage_start(BOOTSTAGE_ID_ACCUM_OF_LIVE, "of_live");
+		ret = of_live_build(gd->fdt_blob,
+				    (struct device_node **)gd_of_root_ptr());
+		bootstage_accum(BOOTSTAGE_ID_ACCUM_OF_LIVE);
+		if (ret)
+			return ret;
+	}
+
+	return 0;
+}
+
 static int initf_dm(void)
 {
 	int ret;
+
+	initr_of_live();
 
 	if (!CONFIG_IS_ENABLED(SYS_MALLOC_F))
 		return 0;
 
 	bootstage_start(BOOTSTAGE_ID_ACCUM_DM_F, "dm_f");
-	ret = dm_init_and_scan(true);
+	ret = dm_init_and_scan(false);
 	if (ret)
 		return ret;
 
@@ -889,6 +903,32 @@ static int initf_upl(void)
 	return 0;
 }
 
+static int initr_caches(void)
+{
+	/* Enable caches */
+	enable_caches();
+	return 0;
+}
+
+static int initr_malloc(void)
+{
+	ulong start;
+
+// #if CONFIG_IS_ENABLED(SYS_MALLOC_F)
+// 	debug("Pre-reloc malloc() used %#x bytes (%d KB)\n", gd->malloc_ptr,
+// 	      gd->malloc_ptr / 1024);
+// #endif
+	/* The malloc area is immediately below the monitor copy in DRAM */
+	/*
+	 * This value MUST match the value of gd->start_addr_sp in board_f.c:
+	 * reserve_noncached().
+	 */
+	start = gd->relocaddr - TOTAL_MALLOC_LEN;
+	gd_set_malloc_start(start);
+	mem_malloc_init(start, TOTAL_MALLOC_LEN);
+	return 0;
+}
+
 static void initcall_run_f(void)
 {
 	/*
@@ -904,6 +944,7 @@ static void initcall_run_f(void)
 #endif
 	INITCALL(initf_malloc);
 	INITCALL(initf_upl);
+	INITCALL(reserve_uboot);
 	INITCALL(log_init);
 	INITCALL(initf_bootstage); /* uses its own timer, so does not need DM */
 	INITCALL(event_init);
@@ -915,7 +956,12 @@ static void initcall_run_f(void)
 	INITCALL_EVT(EVT_FSP_INIT_F);
 	INITCALL(arch_cpu_init);	/* basic arch cpu dependent setup */
 	INITCALL(mach_cpu_init);	/* SoC/machine dependent CPU setup */
-	INITCALL(initf_dm);
+	INITCALL(reserve_board);
+	INITCALL(dram_init_banksize);
+	INITCALL(arch_reserve_mmu);
+	INITCALL(initr_caches);
+	INITCALL(initr_malloc);
+	INITCALL(initf_dm); //
 #if CONFIG_IS_ENABLED(BOARD_EARLY_INIT_F)
 	INITCALL(board_early_init_f);
 #endif
@@ -989,14 +1035,11 @@ static void initcall_run_f(void)
 #ifdef CFG_PRAM
 	INITCALL(reserve_pram);
 #endif
-	INITCALL(reserve_round_4k);
 	INITCALL(setup_relocaddr_from_bloblist);
 	INITCALL(arch_reserve_mmu);
 	INITCALL(reserve_video);
 	INITCALL(reserve_trace);
-	INITCALL(reserve_uboot);
 	INITCALL(reserve_malloc);
-	INITCALL(reserve_board);
 	INITCALL(reserve_global_data);
 	INITCALL(reserve_fdt);
 #if CONFIG_IS_ENABLED(OF_BOARD_FIXUP) && \
@@ -1008,7 +1051,6 @@ static void initcall_run_f(void)
 	INITCALL(reserve_bloblist);
 	INITCALL(reserve_arch);
 	INITCALL(reserve_stacks);
-	INITCALL(dram_init_banksize);
 	INITCALL(show_dram_config);
 	WATCHDOG_RESET();
 	INITCALL(setup_bdinfo);
@@ -1045,8 +1087,11 @@ void board_init_f(ulong boot_flags)
 {
 	struct board_f boardf;
 
+	gd->start_addr_sp = (unsigned long)__text_start;
 	gd->flags = boot_flags;
 	gd->flags &= ~GD_FLG_HAVE_CONSOLE;
+	if (CONFIG_IS_ENABLED(SKIP_RELOCATE))
+		gd->flags |= GD_FLG_SKIP_RELOC | GD_FLG_RELOC;
 	gd->boardf = &boardf;
 
 	initcall_run_f();

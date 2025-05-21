@@ -704,6 +704,9 @@ enum gd_flags {
 	GD_FLG_HAVE_CONSOLE = 0x8000000,
 };
 
+#define initf_stack_alloc(size) \
+	((void *)(gd->start_addr_sp = ALIGN_DOWN(gd->start_addr_sp - size, 16)))
+
 #endif /* __ASSEMBLY__ */
 
 #endif /* __ASM_GENERIC_GBL_DATA_H */

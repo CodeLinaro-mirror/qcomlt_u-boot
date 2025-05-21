@@ -458,6 +458,8 @@ int log_init(void)
 	struct log_driver *drv = ll_entry_start(struct log_driver, log_driver);
 	const int count = ll_entry_count(struct log_driver, log_driver);
 	struct log_driver *end = drv + count;
+	static struct log_device ldevs[8] = { 0 };
+	int i = 0;
 
 	/*
 	 * We cannot add runtime data to the driver since it is likely stored
@@ -466,13 +468,8 @@ int log_init(void)
 	 */
 	INIT_LIST_HEAD((struct list_head *)&gd->log_head);
 	while (drv < end) {
-		struct log_device *ldev;
+		struct log_device *ldev = &ldevs[i++];
 
-		ldev = calloc(1, sizeof(*ldev));
-		if (!ldev) {
-			debug("%s: Cannot allocate memory\n", __func__);
-			return -ENOMEM;
-		}
 		INIT_LIST_HEAD(&ldev->filter_head);
 		ldev->drv = drv;
 		ldev->flags = drv->flags;
