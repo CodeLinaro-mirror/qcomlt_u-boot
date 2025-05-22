@@ -1271,6 +1271,9 @@ endif
 %.vyb: %.imx
 	$(Q)$(MAKE) $(build)=arch/arm/cpu/armv7/vf610 $@
 
+%.mbn: %.bin
+	$(Q)$(MAKE) $(build)=arch/arm/mach-snapdragon $@
+
 quiet_cmd_copy = COPY    $@
       cmd_copy = cp $< $@
 
