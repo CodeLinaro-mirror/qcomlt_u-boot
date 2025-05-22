@@ -12,3 +12,4 @@ Qualcomm
    phones
    debugging
    rdp
+   signing
