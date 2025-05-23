@@ -1271,9 +1271,6 @@ endif
 %.vyb: %.imx
 	$(Q)$(MAKE) $(build)=arch/arm/cpu/armv7/vf610 $@
 
-%.mbn: %.bin
-	$(Q)$(MAKE) $(build)=arch/arm/mach-snapdragon $@
-
 quiet_cmd_copy = COPY    $@
       cmd_copy = cp $< $@
 
@@ -1410,6 +1407,7 @@ quiet_cmd_binman = BINMAN  $@
 cmd_binman = $(srctree)/tools/binman/binman $(if $(BINMAN_DEBUG),-D) \
 		$(foreach f,$(BINMAN_TOOLPATHS),--toolpath $(f)) \
                 --toolpath $(objtree)/tools \
+		--toolpath $(srctree)/tools \
 		$(if $(BINMAN_VERBOSE),-v$(BINMAN_VERBOSE)) \
 		build -u -d $(binman_dtb) -O . -m \
 		--allow-missing --fake-ext-blobs \

@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * binman config for Qualcomm boards that need MBN signed ELF images
+ *
+ * (C) Copyright 2025, Linaro Ltd.
+ *
+ * Casey Connolly <casey.connolly@linaro.org>
+ */
+
+/dts-v1/;
+/ {
+	binman: binman {
+		u-boot-mbn {
+		};
+	};
+};

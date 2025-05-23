@@ -165,6 +165,7 @@ class Bintool:
         Returns:
             bool: True if available, False if not
         """
+        print(f"{self.name} is present? {self.missing_list}")
         if self.name in self.missing_list:
             return False
         return bool(self.get_path())
@@ -289,6 +290,7 @@ class Bintool:
         all_args = (name,) + args
         env = tools.get_env_with_path()
         tout.debug(f"bintool: {' '.join(all_args)}")
+        tout.debug(f"tool path: {tools.tool_find(name)} search paths: {tools.tool_search_paths} cwd: {os.getcwd()}")
         result = command.run_pipe(
             [all_args], capture=True, capture_stderr=True, env=env,
             raise_on_error=False, binary=binary)
