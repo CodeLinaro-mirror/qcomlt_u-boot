@@ -671,6 +671,7 @@ F:	drivers/serial/serial_msm_geni.c
 F:	drivers/smem/msm_smem.c
 F:	drivers/spmi/spmi-msm.c
 F:	drivers/usb/host/ehci-msm.c
+F:	configs/chromebook_trogdor_defconfig
 N:	qcom
 N:	snapdragon
 N:	qualcomm
