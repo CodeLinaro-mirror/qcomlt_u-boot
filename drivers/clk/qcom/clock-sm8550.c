@@ -5,6 +5,8 @@
  * (C) Copyright 2024 Linaro Ltd.
  */
 
+#define LOG_DEBUG
+
 #include <clk-uclass.h>
 #include <dm.h>
 #include <linux/delay.h>
@@ -67,10 +69,19 @@ static const struct freq_tbl ftbl_gcc_pcie_0_phy_rchng_clk_src[] = {
 	{ }
 };
 
+static const struct gate_clk sm8550_clks[];
+
 static ulong sm8550_set_rate(struct clk *clk, ulong rate)
 {
 	struct msm_clk_priv *priv = dev_get_priv(clk->dev);
 	const struct freq_tbl *freq;
+
+	if (priv->data->num_clks < clk->id) {
+		debug("%s: unknown clk id %lu\n", __func__, clk->id);
+		return 0;
+	}
+
+	debug("%s: clk %s\n", __func__, sm8550_clks[clk->id].name);
 
 	switch (clk->id) {
 	case GCC_QUPV3_WRAP1_S7_CLK: /* UART7 */
@@ -203,6 +214,13 @@ static int sm8550_enable(struct clk *clk)
 {
 	struct msm_clk_priv *priv = dev_get_priv(clk->dev);
 
+	if (priv->data->num_clks < clk->id) {
+		debug("%s: unknown clk id %lu\n", __func__, clk->id);
+		return 0;
+	}
+
+	debug("%s: clk %s\n", __func__, sm8550_clks[clk->id].name);
+
 	switch (clk->id) {
 	case GCC_AGGRE_USB3_PRIM_AXI_CLK:
 		qcom_gate_clk_en(priv, GCC_USB30_PRIM_MASTER_CLK);
@@ -321,6 +339,13 @@ static struct msm_clk_data sm8550_tcsrcc_data = {
 static int tcsrcc_sm8550_clk_enable(struct clk *clk)
 {
 	struct msm_clk_priv *priv = dev_get_priv(clk->dev);
+
+	if (priv->data->num_clks < clk->id) {
+		debug("%s: unknown clk id %lu\n", __func__, clk->id);
+		return 0;
+	}
+
+	debug("%s: clk %s\n", __func__, sm8550_tcsr_clks[clk->id].name);
 
 	qcom_gate_clk_en(priv, clk->id);
 

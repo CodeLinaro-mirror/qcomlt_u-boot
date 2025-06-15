@@ -7,6 +7,8 @@
  * Based on dwc3-omap.c.
  */
 
+#define LOG_DEBUG
+
 #include <dm.h>
 #include <reset.h>
 #include <asm/gpio.h>
