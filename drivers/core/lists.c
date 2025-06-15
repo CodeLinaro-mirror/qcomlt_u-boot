@@ -218,7 +218,7 @@ int lists_bind_fdt(struct udevice *parent, ofnode node, struct udevice **devp,
 	compat_list = ofnode_get_property(node, "compatible", &compat_length);
 	if (!compat_list) {
 		if (compat_length == -FDT_ERR_NOTFOUND) {
-			log_debug("Device '%s' has no compatible string\n",
+			log_content("Device '%s' has no compatible string\n",
 				  name);
 			return 0;
 		}
@@ -234,7 +234,7 @@ int lists_bind_fdt(struct udevice *parent, ofnode node, struct udevice **devp,
 	 */
 	for (i = 0; i < compat_length; i += strlen(compat) + 1) {
 		compat = compat_list + i;
-		log_debug("   - attempt to match compatible string '%s'\n",
+		log_content("   - attempt to match compatible string '%s'\n",
 			  compat);
 
 		id = NULL;
@@ -256,19 +256,19 @@ int lists_bind_fdt(struct udevice *parent, ofnode node, struct udevice **devp,
 		if (pre_reloc_only) {
 			if (!ofnode_pre_reloc(node) &&
 			    !(entry->flags & DM_FLAG_PRE_RELOC)) {
-				log_debug("Skipping device pre-relocation\n");
+				log_content("Skipping device pre-relocation\n");
 				return 0;
 			}
 		}
 
 		if (entry->of_match)
-			log_debug("   - found match at driver '%s' for '%s'\n",
+			log_content("   - found match at driver '%s' for '%s'\n",
 				  entry->name, id->compatible);
 		ret = device_bind_with_driver_data(parent, entry, name,
 						   id ? id->data : 0, node,
 						   &dev);
 		if (ret == -ENODEV) {
-			log_debug("Driver '%s' refuses to bind\n", entry->name);
+			log_content("Driver '%s' refuses to bind\n", entry->name);
 			continue;
 		}
 		if (ret) {
@@ -284,7 +284,7 @@ int lists_bind_fdt(struct udevice *parent, ofnode node, struct udevice **devp,
 	}
 
 	if (!found && !result && ret != -ENODEV)
-		log_debug("No match for node '%s'\n", name);
+		log_content("No match for node '%s'\n", name);
 
 	return result;
 }

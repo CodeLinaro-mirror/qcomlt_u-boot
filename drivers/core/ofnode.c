@@ -91,11 +91,11 @@ static oftree oftree_ensure(void *fdt)
 			/* register the new tree */
 			i = oftree_count++;
 			oftree_list[i] = fdt;
-			log_debug("oftree: registered tree %d: %p\n", i, fdt);
+			log_content("oftree: registered tree %d: %p\n", i, fdt);
 		}
 	} else {
 		if (fdt != gd->fdt_blob) {
-			log_debug("Only the control FDT can be accessed before relocation\n");
+			log_content("Only the control FDT can be accessed before relocation\n");
 			return oftree_null();
 		}
 	}
@@ -152,7 +152,7 @@ void *ofnode_lookup_fdt(ofnode node)
 		uint i = OFTREE_TREE_ID(node.of_offset);
 
 		if (i >= oftree_count) {
-			log_debug("Invalid tree ID %x\n", i);
+			log_content("Invalid tree ID %x\n", i);
 			return NULL;
 		}
 
@@ -338,7 +338,7 @@ int ofnode_read_u8(ofnode node, const char *propname, u8 *outp)
 	int len;
 
 	assert(ofnode_valid(node));
-	log_debug("%s: %s: ", __func__, propname);
+	log_content("%s: %s: ", __func__, propname);
 
 	if (ofnode_is_np(node))
 		return of_read_u8(ofnode_to_np(node), propname, outp);
@@ -346,11 +346,11 @@ int ofnode_read_u8(ofnode node, const char *propname, u8 *outp)
 	cell = fdt_getprop(gd->fdt_blob, ofnode_to_offset(node), propname,
 			   &len);
 	if (!cell || len < sizeof(*cell)) {
-		log_debug("(not found)\n");
+		log_content("(not found)\n");
 		return -EINVAL;
 	}
 	*outp = *cell;
-	log_debug("%#x (%u)\n", *outp, *outp);
+	log_content("%#x (%u)\n", *outp, *outp);
 
 	return 0;
 }
@@ -369,7 +369,7 @@ int ofnode_read_u16(ofnode node, const char *propname, u16 *outp)
 	int len;
 
 	assert(ofnode_valid(node));
-	log_debug("%s: %s: ", __func__, propname);
+	log_content("%s: %s: ", __func__, propname);
 
 	if (ofnode_is_np(node))
 		return of_read_u16(ofnode_to_np(node), propname, outp);
@@ -377,11 +377,11 @@ int ofnode_read_u16(ofnode node, const char *propname, u16 *outp)
 	cell = fdt_getprop(gd->fdt_blob, ofnode_to_offset(node), propname,
 			   &len);
 	if (!cell || len < sizeof(*cell)) {
-		log_debug("(not found)\n");
+		log_content("(not found)\n");
 		return -EINVAL;
 	}
 	*outp = be16_to_cpup(cell);
-	log_debug("%#x (%u)\n", *outp, *outp);
+	log_content("%#x (%u)\n", *outp, *outp);
 
 	return 0;
 }
@@ -414,7 +414,7 @@ int ofnode_read_u32_index(ofnode node, const char *propname, int index,
 	int len;
 
 	assert(ofnode_valid(node));
-	log_debug("%s: %s: ", __func__, propname);
+	log_content("%s: %s: ", __func__, propname);
 
 	if (ofnode_is_np(node))
 		return of_read_u32_index(ofnode_to_np(node), propname, index,
@@ -423,17 +423,17 @@ int ofnode_read_u32_index(ofnode node, const char *propname, int index,
 	cell = fdt_getprop(ofnode_to_fdt(node), ofnode_to_offset(node),
 			   propname, &len);
 	if (!cell) {
-		log_debug("(not found)\n");
+		log_content("(not found)\n");
 		return -EINVAL;
 	}
 
 	if (len < (sizeof(int) * (index + 1))) {
-		log_debug("(not large enough)\n");
+		log_content("(not large enough)\n");
 		return -EOVERFLOW;
 	}
 
 	*outp = fdt32_to_cpu(cell[index]);
-	log_debug("%#x (%u)\n", *outp, *outp);
+	log_content("%#x (%u)\n", *outp, *outp);
 
 	return 0;
 }
@@ -453,17 +453,17 @@ int ofnode_read_u64_index(ofnode node, const char *propname, int index,
 	cell = fdt_getprop(ofnode_to_fdt(node), ofnode_to_offset(node),
 			   propname, &len);
 	if (!cell) {
-		log_debug("(not found)\n");
+		log_content("(not found)\n");
 		return -EINVAL;
 	}
 
 	if (len < (sizeof(u64) * (index + 1))) {
-		log_debug("(not large enough)\n");
+		log_content("(not large enough)\n");
 		return -EOVERFLOW;
 	}
 
 	*outp = fdt64_to_cpu(cell[index]);
-	log_debug("%#llx (%llu)\n", *outp, *outp);
+	log_content("%#llx (%llu)\n", *outp, *outp);
 
 	return 0;
 }
@@ -491,7 +491,7 @@ int ofnode_read_u64(ofnode node, const char *propname, u64 *outp)
 	int len;
 
 	assert(ofnode_valid(node));
-	log_debug("%s: %s: ", __func__, propname);
+	log_content("%s: %s: ", __func__, propname);
 
 	if (ofnode_is_np(node))
 		return of_read_u64(ofnode_to_np(node), propname, outp);
@@ -499,11 +499,11 @@ int ofnode_read_u64(ofnode node, const char *propname, u64 *outp)
 	cell = fdt_getprop(ofnode_to_fdt(node), ofnode_to_offset(node),
 			   propname, &len);
 	if (!cell || len < sizeof(*cell)) {
-		log_debug("(not found)\n");
+		log_content("(not found)\n");
 		return -EINVAL;
 	}
 	*outp = fdt64_to_cpu(cell[0]);
-	log_debug("%#llx (%llu)\n", (unsigned long long)*outp,
+	log_content("%#llx (%llu)\n", (unsigned long long)*outp,
 		  (unsigned long long)*outp);
 
 	return 0;
@@ -522,11 +522,11 @@ bool ofnode_read_bool(ofnode node, const char *propname)
 	bool prop;
 
 	assert(ofnode_valid(node));
-	log_debug("%s: %s: ", __func__, propname);
+	log_content("%s: %s: ", __func__, propname);
 
 	prop = ofnode_has_property(node, propname);
 
-	log_debug("%s\n", prop ? "true" : "false");
+	log_content("%s\n", prop ? "true" : "false");
 
 	return prop ? true : false;
 }
@@ -537,7 +537,7 @@ const void *ofnode_read_prop(ofnode node, const char *propname, int *sizep)
 	int len;
 
 	assert(ofnode_valid(node));
-	log_debug("%s: %s: ", __func__, propname);
+	log_content("%s: %s: ", __func__, propname);
 
 	if (ofnode_is_np(node)) {
 		struct property *prop = of_find_property(
@@ -552,7 +552,7 @@ const void *ofnode_read_prop(ofnode node, const char *propname, int *sizep)
 				  propname, &len);
 	}
 	if (!val) {
-		log_debug("<not found>\n");
+		log_content("<not found>\n");
 		if (sizep)
 			*sizep = -FDT_ERR_NOTFOUND;
 		return NULL;
@@ -576,7 +576,7 @@ const char *ofnode_read_string(ofnode node, const char *propname)
 		dm_warn("<invalid>\n");
 		return NULL;
 	}
-	log_debug("%s\n", str);
+	log_content("%s\n", str);
 
 	return str;
 }
@@ -596,7 +596,7 @@ ofnode ofnode_find_subnode(ofnode node, const char *subnode_name)
 	ofnode subnode;
 
 	assert(ofnode_valid(node));
-	log_debug("%s: %s: ", __func__, subnode_name);
+	log_content("%s: %s: ", __func__, subnode_name);
 
 	if (ofnode_is_np(node)) {
 		subnode = ofnode_find_subnode_unit(node, subnode_name);
@@ -606,7 +606,7 @@ ofnode ofnode_find_subnode(ofnode node, const char *subnode_name)
 				ofnode_to_offset(node), subnode_name);
 		subnode = noffset_to_ofnode(node, ooffset);
 	}
-	log_debug("%s\n", ofnode_valid(subnode) ?
+	log_content("%s\n", ofnode_valid(subnode) ?
 		  ofnode_get_name(subnode) : "<none>");
 
 	return subnode;
@@ -617,7 +617,7 @@ ofnode ofnode_find_subnode_unit(ofnode node, const char *subnode_name)
 	ofnode subnode, found = ofnode_null();
 
 	assert(ofnode_valid(node));
-	log_debug("%s: ", subnode_name);
+	log_content("%s: ", subnode_name);
 
 	ofnode_for_each_subnode(subnode, node) {
 		if (ofnode_name_eq_unit(subnode, subnode_name)) {
@@ -626,7 +626,7 @@ ofnode ofnode_find_subnode_unit(ofnode node, const char *subnode_name)
 		}
 	}
 
-	log_debug("%s\n", ofnode_valid(found) ?
+	log_content("%s\n", ofnode_valid(found) ?
 		  ofnode_get_name(found) : "<none>");
 
 	return found;
@@ -636,7 +636,7 @@ int ofnode_read_u32_array(ofnode node, const char *propname,
 			  u32 *out_values, size_t sz)
 {
 	assert(ofnode_valid(node));
-	log_debug("%s: %s: ", __func__, propname);
+	log_content("%s: %s: ", __func__, propname);
 
 	if (ofnode_is_np(node)) {
 		return of_read_u32_array(ofnode_to_np(node), propname,
@@ -1173,7 +1173,7 @@ ofnode ofnode_get_aliases_node(const char *name)
 	if (!prop)
 		return ofnode_null();
 
-	log_debug("%s: node_path: %s\n", __func__, prop);
+	log_content("%s: node_path: %s\n", __func__, prop);
 
 	return ofnode_path(prop);
 }
@@ -1442,7 +1442,7 @@ int ofnode_read_pci_addr(ofnode node, enum fdt_pci_space type,
 	int len;
 	int ret = -ENOENT;
 
-	log_debug("%s: %s: ", __func__, propname);
+	log_content("%s: %s: ", __func__, propname);
 
 	/*
 	 * If we follow the pci bus bindings strictly, we should check
@@ -1459,7 +1459,7 @@ int ofnode_read_pci_addr(ofnode node, enum fdt_pci_space type,
 		int i;
 
 		for (i = 0; i < num; i++) {
-			log_debug("pci address #%d: %08lx %08lx %08lx\n", i,
+			log_content("pci address #%d: %08lx %08lx %08lx\n", i,
 				  (ulong)fdt32_to_cpu(cell[0]),
 				  (ulong)fdt32_to_cpu(cell[1]),
 				  (ulong)fdt32_to_cpu(cell[2]));
@@ -1489,7 +1489,7 @@ int ofnode_read_pci_addr(ofnode node, enum fdt_pci_space type,
 	ret = -EINVAL;
 
 fail:
-	log_debug("(not found)\n");
+	log_content("(not found)\n");
 	return ret;
 }
 
@@ -1778,7 +1778,7 @@ int ofnode_write_string(ofnode node, const char *propname, const char *value)
 {
 	assert(ofnode_valid(node));
 
-	log_debug("%s: %s = %s", __func__, propname, value);
+	log_content("%s: %s = %s", __func__, propname, value);
 
 	return ofnode_write_prop(node, propname, value, strlen(value) + 1,
 				 false);
@@ -1790,7 +1790,7 @@ int ofnode_write_u32(ofnode node, const char *propname, u32 value)
 
 	assert(ofnode_valid(node));
 
-	log_debug("%s = %x", propname, value);
+	log_content("%s = %x", propname, value);
 	val = malloc(sizeof(*val));
 	if (!val)
 		return -ENOMEM;
@@ -1805,7 +1805,7 @@ int ofnode_write_u64(ofnode node, const char *propname, u64 value)
 
 	assert(ofnode_valid(node));
 
-	log_debug("%s = %llx", propname, (unsigned long long)value);
+	log_content("%s = %llx", propname, (unsigned long long)value);
 	val = malloc(sizeof(*val));
 	if (!val)
 		return -ENOMEM;
@@ -2101,12 +2101,12 @@ int ofnode_copy_props(ofnode dst, ofnode src)
 
 		val = ofprop_get_property(&prop, &name, &len);
 		if (!val) {
-			log_debug("Cannot read prop (err=%d)\n", len);
+			log_content("Cannot read prop (err=%d)\n", len);
 			return log_msg_ret("get", -EINVAL);
 		}
 		ret = ofnode_write_prop(dst, name, val, len, true);
 		if (ret) {
-			log_debug("Cannot write prop (err=%d)\n", ret);
+			log_content("Cannot write prop (err=%d)\n", ret);
 			return log_msg_ret("wr", -EINVAL);
 		}
 	}
